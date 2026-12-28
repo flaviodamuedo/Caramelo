@@ -1,0 +1,18 @@
+{
+  "demo": {
+    "ativo": true,
+    "ate": "2027-12-31",
+    "nome": "Café Demo do Bairro",
+    "meta": 5000,
+    "premio": "1 café expresso grátis",
+    "cor": "#ffd154"
+  },
+  "exemplo_pausado": {
+    "ativo": false,
+    "ate": "2026-01-01",
+    "nome": "Pet Shop Exemplo",
+    "meta": 8000,
+    "premio": "10% de desconto na ração",
+    "cor": "#38b6ff"
+  }
+}

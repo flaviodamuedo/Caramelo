@@ -1,0 +1,10 @@
+{
+  "name": "Caramelo Survivors — O Rei da Rua",
+  "short_name": "Caramelo",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#8fd3a4",
+  "theme_color": "#d9822b",
+  "description": "Jogo roguelite criado por FDS — Flávio Damuêdo Silveira (@flaviodamuedo)."
+}
