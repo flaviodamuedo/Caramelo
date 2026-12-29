@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Caramelo Survivors — O Rei da Rua</title>
+<meta name="description" content="Sobreviva ao enxame de pombos, cones, vassouras e boletos vencidos com o vira-lata mais raiz do Brasil! Roda direto no celular, sem baixar nada.">
+<meta name="theme-color" content="#ffd154">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Caramelo Survivors — O Rei da Rua">
+<meta property="og:description" content="Sobreviva ao enxame de pombos, cones, vassouras e boletos vencidos direto no celular! Criado por FDS — Flávio Damuêdo Silveira.">
+<meta property="og:url" content="https://flaviodamuedo.github.io/Caramelo/">
+<meta property="og:image" content="https://flaviodamuedo.github.io/Caramelo/og-cover.jpg">
+<meta property="og:image:width" content="630">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Caramelo Survivors — O Rei da Rua">
+<meta name="twitter:description" content="Jogo arcade de humor brasileiro direto no navegador do celular.">
+<meta name="twitter:image" content="https://flaviodamuedo.github.io/Caramelo/og-cover.jpg">
+<link rel="icon" type="image/jpeg" href="og-cover.jpg">
+<link rel="apple-touch-icon" href="og-cover.jpg">
 <style>
   :root {
     --ink: #241914;
@@ -809,6 +824,7 @@
         <button id="bossesBtn" class="btn secondary">👹 32 Chefes</button>
         <button id="agentsBtn" class="btn secondary">📜 Créditos</button>
         <button id="startMuteBtn" class="btn secondary">🔊 Som: Ligado</button>
+        <button id="startVibBtn" class="btn secondary">📳 Vibração: Ligada</button>
       </div>
       <div class="controls-hint">
         🖥️ <strong>WASD / Setas</strong> para correr &nbsp;•&nbsp; 📱 <strong>Arraste o dedo</strong> na tela<br>
@@ -919,7 +935,7 @@
       </div>
       <button id="retryBtn" class="btn primary">🔄 Tentar de novo</button>
       <div class="btn-row">
-        <button id="shareBtn" class="btn share">📋 Copiar resultado pro grupo</button>
+        <button id="shareBtn" class="btn share">📲 Desafiar a mesa</button>
         <button id="homeFromGoBtn" class="btn secondary">🏠 Tela inicial</button>
         <button id="goAgentsBtn" class="btn secondary">📜 Créditos</button>
       </div>
@@ -1263,7 +1279,7 @@
       winSub: 'Você derrotou todos os 32 chefes e o Mega Boleto Supremo!',
       goTitle: 'Deu Ruim na Rua!',
       retry: '🔄 Tentar de novo',
-      share: '📋 Copiar resultado pro grupo',
+      share: '📲 Desafiar a mesa',
       lblTime: 'Tempo vivo',
       lblKills: 'Espantados',
       lblScore: 'Pontuação',
@@ -1312,7 +1328,7 @@
       winSub: 'You defeated all 32 bosses and the Supreme Mega Bill!',
       goTitle: 'Rough Day on the Street!',
       retry: '🔄 Try again',
-      share: '📋 Copy score to share',
+      share: '📲 Challenge friends',
       lblTime: 'Time alive',
       lblKills: 'Defeated',
       lblScore: 'Score',
@@ -1361,7 +1377,7 @@
       winSub: '你击败了全部 32 位首领和至尊巨型账单！',
       goTitle: '街头翻车啦！',
       retry: '🔄 再试一次',
-      share: '📋 复制战绩分享',
+      share: '📲 挑战好友',
       lblTime: '存活时间',
       lblKills: '击败数',
       lblScore: '得分',
@@ -2301,6 +2317,7 @@
     musicBtn: document.getElementById('musicBtn'),
     muteBtn: document.getElementById('muteBtn'),
     startMuteBtn: document.getElementById('startMuteBtn'),
+    startVibBtn: document.getElementById('startVibBtn'),
     toast: document.getElementById('toast')
   };
 
@@ -2386,10 +2403,20 @@
     bestScore = parseInt(localStorage.getItem('caramelo_best') || '0', 10) || 0;
   } catch (e) {}
 
+  let vibEnabled = true;
+  try {
+    const sv = localStorage.getItem('caramelo_vib');
+    if (sv === '0') vibEnabled = false;
+  } catch (e) {}
+  function haptic(pattern) {
+    if (!vibEnabled) return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
   function updateMuteUI() {
     el.muteBtn.textContent = AudioFX.muted ? '🔇' : '🔊';
     el.musicBtn.textContent = (MusicEngine.enabled && !AudioFX.muted) ? '🎵' : '🚫';
     el.startMuteBtn.textContent = AudioFX.muted ? '🔇 Som: Desligado' : '🔊 Som: Ligado';
+    if (el.startVibBtn) el.startVibBtn.textContent = vibEnabled ? '📳 Vibração: Ligada' : '📴 Vibração: Desligada';
   }
   function updateBestLine() {
     el.bestLine.textContent = bestScore > 0 ? `🏆 Seu recorde: ${bestScore.toLocaleString('pt-BR')} pts` : '';
@@ -2807,6 +2834,8 @@
       saveMeta();
       game.pickups.push({ type: 'chest', x: e.x, y: e.y, val: 0, r: 16, bob: 0 });
       game.shake = 14;
+      game.hitstop = 0.055;
+      haptic([35, 30, 60]);
       game.player.hp = Math.min(game.player.maxHp, game.player.hp + 38);
       MusicEngine.jingleVictoryBoss();
       if (e.bossId === 'final_chefe') {
@@ -2912,6 +2941,8 @@
   function applyEvolution(evo) {
     game.evolved[evo.id] = true;
     game.shake = 12;
+    game.hitstop = 0.04;
+    haptic(30);
     MusicEngine.jingleVictoryBoss();
     addText(game.player.x, game.player.y - 46, `✨ ${evo.title.toUpperCase()}!`, '#ffd154', 20, 1.4);
     showToast(`Fusão Lendária desbloqueada: ${evo.title}!`);
@@ -2964,6 +2995,12 @@
       return;
     }
     if (state !== 'playing') return;
+
+    if (game.hitstop > 0) {
+      game.hitstop = Math.max(0, game.hitstop - dt);
+      if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 18);
+      return;
+    }
 
     const p = game.player;
     game.time += dt;
@@ -3560,6 +3597,7 @@
     p.invuln = 0.36;
     p.hitFlash = 0.2;
     game.shake = 10;
+    haptic(45);
     AudioFX.hurt();
     addText(p.x, p.y - 26, `-${dmg}`, '#ff4d4f', 16, 0.65);
     if (p.hp <= 0) {
@@ -4479,6 +4517,17 @@
 
   function shareScore() {
     const text = I18N[curLang].shareMsg(game.score.toLocaleString('pt-BR'), formatTime(game.time), game.kills, getRank(game.score));
+    if (navigator.share) {
+      navigator.share({
+        title: 'Caramelo Survivors — O Rei da Rua',
+        text,
+        url: window.location.href
+      }).catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        fallbackCopy(text);
+      });
+      return;
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         showToast(I18N[curLang].copied);
@@ -4542,6 +4591,16 @@
     el.agentsOverlay.classList.add('hidden');
   });
   document.getElementById('shareBtn').addEventListener('click', shareScore);
+  if (el.startVibBtn) {
+    el.startVibBtn.addEventListener('click', () => {
+      AudioFX.unlock();
+      vibEnabled = !vibEnabled;
+      try { localStorage.setItem('caramelo_vib', vibEnabled ? '1' : '0'); } catch (e) {}
+      if (vibEnabled) haptic(25);
+      AudioFX.click();
+      updateMuteUI();
+    });
+  }
 
 
   // =============================
