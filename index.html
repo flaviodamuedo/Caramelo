@@ -1436,7 +1436,7 @@
     {
       id: 'caramelo', icon: '🐕', name: 'Caramelo Raiz',
       body: '#e08e35', ear: '#b86218', bandana: '#ff5a4f',
-      hp: 82, speed: 218, dmg: 1.0, atkSpd: 1.0,
+      hp: 78, speed: 214, dmg: 1.0, atkSpd: 1.0,
       startWeapons: { bark: 1 },
       perLv: { dmg: 0.05, hp: 3, atkSpd: 0.0, speed: 0.0, mag: 0.0 },
       lvText: '+5% DANO · +3 HP',
@@ -2634,8 +2634,8 @@
     const dist = Math.max(vw, vh) * 0.58 + 50;
     const x = p.x + Math.cos(angle) * dist;
     const y = p.y + Math.sin(angle) * dist;
-    const hpScale = 1 + Math.min(game.time / 110, 6.2);
-    const dmgScale = 1 + Math.min(game.time / 220, 1.9);
+    const hpScale = 1 + Math.min(game.time / 100, 6.8);
+    const dmgScale = 1 + Math.min(game.time / 190, 2.1);
     const scale = hpScale;
 
     let e = {
@@ -2646,17 +2646,17 @@
     };
 
     if (type === 'pigeon') {
-      e.r = 15; e.hp = Math.round(22 * scale); e.speed = 104 + Math.random() * 18;
-      e.dmg = Math.round(12 * dmgScale); e.xp = 2; e.score = 15;
+      e.r = 15; e.hp = Math.round(24 * scale); e.speed = 112 + Math.random() * 20;
+      e.dmg = Math.round(13 * dmgScale); e.xp = 2; e.score = 15;
     } else if (type === 'cone') {
-      e.r = 19; e.hp = Math.round(44 * scale); e.speed = 62;
-      e.dmg = Math.round(14 * dmgScale); e.xp = 3; e.score = 30;
+      e.r = 19; e.hp = Math.round(48 * scale); e.speed = 68;
+      e.dmg = Math.round(16 * dmgScale); e.xp = 3; e.score = 30;
     } else if (type === 'broom') {
-      e.r = 17; e.hp = Math.round(28 * scale); e.speed = 118;
-      e.dmg = Math.round(17 * dmgScale); e.xp = 3; e.score = 28;
+      e.r = 17; e.hp = Math.round(32 * scale); e.speed = 126;
+      e.dmg = Math.round(19 * dmgScale); e.xp = 3; e.score = 28;
     } else if (type === 'motoboy') {
-      e.r = 21; e.hp = Math.round(52 * scale); e.speed = 92;
-      e.dmg = Math.round(24 * dmgScale); e.xp = 5; e.score = 55;
+      e.r = 21; e.hp = Math.round(58 * scale); e.speed = 102;
+      e.dmg = Math.round(25 * dmgScale); e.xp = 5; e.score = 55;
       e.chargeTimer = 1.6 + Math.random();
     } else if (type === 'boleto') {
       e.isBoss = true; e.name = '📄 BOLETO VENCIDO';
@@ -3029,16 +3029,16 @@
 
     // Spawner
     game.spawnTimer -= dt;
-    if (game.spawnTimer <= 0 && game.enemies.length < 110) {
-      const rate = Math.max(0.25, 1.02 - game.time * 0.008);
+    if (game.spawnTimer <= 0 && game.enemies.length < 125) {
+      const rate = Math.max(0.22, 0.94 - game.time * 0.0085);
       game.spawnTimer = rate;
-      const batch = 3 + (game.time > 25 ? 1 : 0) + (game.time > 60 ? 2 : 0) + (game.time > 110 ? 2 : 0);
+      const batch = 3 + (game.time > 22 ? 1 : 0) + (game.time > 52 ? 2 : 0) + (game.time > 98 ? 2 : 0);
       for (let i = 0; i < batch; i++) {
         const r = Math.random();
         let t = 'pigeon';
-        if (game.time > 12 && r > 0.62) t = 'cone';
-        if (game.time > 28 && r > 0.78) t = 'broom';
-        if (game.time > 50 && r > 0.88) t = 'motoboy';
+        if (game.time > 10 && r > 0.60) t = 'cone';
+        if (game.time > 24 && r > 0.75) t = 'broom';
+        if (game.time > 42 && r > 0.86) t = 'motoboy';
         spawnEnemy(t);
       }
     }
@@ -3074,9 +3074,9 @@
       if (p.barkCd <= 0) {
         const lv = game.levels.bark;
         const evoBark = !!game.evolved.evo_bark;
-        p.barkCd = evoBark ? 0.50 : Math.max(0.70, 1.38 - lv * 0.14);
-        const radius = (102 + lv * 18) * (evoBark ? 1.45 : 1);
-        const dmg = (12 + lv * 6) * p.dmgMult * (evoBark ? 2.2 : 1);
+        p.barkCd = evoBark ? 0.52 : Math.max(0.72, 1.44 - lv * 0.14);
+        const radius = (96 + lv * 17) * (evoBark ? 1.45 : 1);
+        const dmg = (11 + lv * 5.5) * p.dmgMult * (evoBark ? 2.2 : 1);
         game.rings.push({ x: p.x, y: p.y, r: 16, maxR: radius, life: 0.3, maxLife: 0.3, color: evoBark ? '#8b5cf6' : '#ffd154' });
         AudioFX.bark();
         addText(p.x + p.facing * 20, p.y - 26, Math.random() < 0.5 ? 'AU! AU!' : 'AUUU!', '#fff', 15, 0.5);
@@ -3092,7 +3092,7 @@
           if (d <= radius + e.r) {
             const nx = d > 0 ? (e.x - p.x) / d : 1;
             const ny = d > 0 ? (e.y - p.y) / d : 0;
-            damageEnemy(e, dmg, nx * 10, ny * 10);
+            damageEnemy(e, dmg, nx * 8.5, ny * 8.5);
           }
         }
       }
@@ -3476,7 +3476,7 @@
           if (p.xp >= p.xpNext) {
             p.xp -= p.xpNext;
             p.level++;
-            p.xpNext = Math.round(p.xpNext * 1.24 + 12);
+            p.xpNext = Math.round(p.xpNext * 1.26 + 13);
             const per = game.hero && game.hero.perLv;
             if (per) {
               if (per.dmg) p.dmgMult += per.dmg;
@@ -3557,7 +3557,7 @@
     const p = game.player;
     if (p.invuln > 0 || p.zoomActive > 0 || state !== 'playing') return;
     p.hp -= dmg;
-    p.invuln = 0.42;
+    p.invuln = 0.36;
     p.hitFlash = 0.2;
     game.shake = 10;
     AudioFX.hurt();
@@ -3862,11 +3862,24 @@
       const im = HD_SPRITES[frameKey];
       const dw = isSal ? 90 : (isRobo ? 88 : (isKira ? 84 : (isPin ? 74 : 78)));
       const dh = dw * (im.naturalHeight / im.naturalWidth);
-      ctx.drawImage(im, -dw / 2, 24 - dh, dw, dh);
       if (hitFlash > 0) {
-        ctx.globalCompositeOperation = 'source-atop';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-        ctx.fillRect(-dw / 2, 24 - dh, dw, dh);
+        if (!window._hitFlashCv) {
+          window._hitFlashCv = document.createElement('canvas');
+          window._hitFlashCtx = window._hitFlashCv.getContext('2d');
+        }
+        const fcv = window._hitFlashCv, fctx = window._hitFlashCtx;
+        const iw = Math.max(1, Math.ceil(dw)), ih = Math.max(1, Math.ceil(dh));
+        if (fcv.width !== iw || fcv.height !== ih) { fcv.width = iw; fcv.height = ih; }
+        fctx.clearRect(0, 0, iw, ih);
+        fctx.globalCompositeOperation = 'source-over';
+        fctx.drawImage(im, 0, 0, iw, ih);
+        fctx.globalCompositeOperation = 'source-atop';
+        fctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+        fctx.fillRect(0, 0, iw, ih);
+        fctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(fcv, -dw / 2, 24 - dh, dw, dh);
+      } else {
+        ctx.drawImage(im, -dw / 2, 24 - dh, dw, dh);
       }
     } else if (spriteReady('caramelo')) {
       const im = HD_SPRITES.caramelo;
